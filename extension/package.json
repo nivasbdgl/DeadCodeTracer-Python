@@ -1,0 +1,101 @@
+{
+  "name": "deadtrace",
+  "displayName": "DeadTrace — Runtime Dead-Code Tracker",
+  "description": "Zero-setup runtime dead-code CodeLens and unhit-line decorations from Python 3.12+ sys.monitoring reports.",
+  "version": "0.1.0",
+  "publisher": "nivas",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters",
+    "Programming Languages",
+    "Testing"
+  ],
+  "activationEvents": [
+    "onLanguage:python"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "tsc -p ./ && node --test dist/test/*.test.js"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "deadtrace.refreshFlaskNodes",
+        "title": "DeadTrace: Refresh Flask Nodes"
+      },
+      {
+        "command": "deadtrace.fetchAndMergeReports",
+        "title": "DeadTrace: Fetch & Merge Reports"
+      },
+      {
+        "command": "deadtrace.clearDecorations",
+        "title": "DeadTrace: Clear Decorations"
+      },
+      {
+        "command": "deadtrace.showSummary",
+        "title": "DeadTrace: Show Runtime Coverage Summary"
+      }
+    ],
+    "configuration": {
+      "title": "DeadTrace",
+      "properties": {
+        "deadtrace.workflow": {
+          "type": "string",
+          "enum": [
+            "flask-multi-ip",
+            "on-demand-files"
+          ],
+          "default": "flask-multi-ip",
+          "description": "Active DeadTrace workflow mode."
+        },
+        "deadtrace.flaskEndpoints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "HTTP(S) URLs for node /_deadtrace endpoints (e.g. http://10.0.1.11:5000/_deadtrace)."
+        },
+        "deadtrace.authToken": {
+          "type": "string",
+          "default": "",
+          "description": "Optional Bearer token sent in Authorization header when polling endpoints."
+        },
+        "deadtrace.reportSources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Local file paths or HTTP(S) URLs to deadtrace_report.json files for on-demand mode."
+        },
+        "deadtrace.refreshIntervalSeconds": {
+          "type": "number",
+          "default": 30,
+          "minimum": 5,
+          "description": "Polling interval in seconds for Flask multi-IP mode."
+        },
+        "deadtrace.showInlineHints": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show muted inline end-of-line hints on unobserved lines."
+        },
+        "deadtrace.remoteRoot": {
+          "type": "string",
+          "default": "",
+          "description": "Optional remote application root prefix to strip when mapping report paths to local workspace files."
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  }
+}
