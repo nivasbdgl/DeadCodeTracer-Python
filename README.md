@@ -50,6 +50,9 @@ Captured from the example Flask service ([`examples/flask_service/`](examples/fl
 ### Status Bar Indicator
 ![Status bar indicator](docs/images/status-bar.png)
 
+## Demo
+https://github.com/user-attachments/assets/8a22bf80-1bd3-4a76-bd84-1206a88fdb5f
+
 ---
 
 ## Onboarding: Installing in Your Service
