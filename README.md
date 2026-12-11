@@ -31,34 +31,53 @@ DeadTrace uses CPython 3.12+'s `sys.monitoring` (`PY_START` and `LINE` events wi
 
 ---
 
-## Quick Start
+## Screenshots
+
+Captured from the example Flask service ([`examples/flask_service/`](examples/flask_service/)) included in this repository:
+
+### Inline Unhit-Line Highlights & Hints
+![Inline unhit-line highlights and hints](docs/images/inline-hints.jpg)
+
+### Unused Function CodeLens
+![Unused function CodeLens](docs/images/codelens.png)
+
+### Hover Details (Fleet Coverage & Observation Window)
+![Hover details showing fleet coverage and observation window](docs/images/hover-tooltip.png)
+
+### Searchable Summary List (Click Status Bar to Jump to Code)
+![Searchable QuickPick summary list](docs/images/quickpick-summary.png)
+
+### Status Bar Indicator
+![Status bar indicator](docs/images/status-bar.png)
+
+---
 
 ## Onboarding: Installing in Your Service
 
 ### 1. Install the Python Package (`deadtrace`)
 
-Once hosted on GitHub (replace `<owner>/<repo>` with your GitHub username and repository name), any Python 3.12+ service can install `deadtrace` directly without PyPI:
+Any Python 3.12+ service can install `deadtrace` directly from GitHub without PyPI:
 
 ```bash
 # Core package (zero runtime dependencies)
-pip install "git+https://github.com/<owner>/<repo>.git#subdirectory=python"
+pip install "git+https://github.com/nivasbdgl/DeadCodeTracer-Python.git#subdirectory=python"
 
 # Or pin a specific release tag / commit
-pip install "git+https://github.com/<owner>/<repo>.git@v0.1.0#subdirectory=python"
+pip install "git+https://github.com/nivasbdgl/DeadCodeTracer-Python.git@v0.1.0#subdirectory=python"
 
 # With uv
-uv add "deadtrace @ git+https://github.com/<owner>/<repo>.git#subdirectory=python"
+uv add "deadtrace @ git+https://github.com/nivasbdgl/DeadCodeTracer-Python.git#subdirectory=python"
 ```
 
 In **`requirements.txt`**:
 ```text
-deadtrace @ git+https://github.com/<owner>/<repo>.git@main#subdirectory=python
+deadtrace @ git+https://github.com/nivasbdgl/DeadCodeTracer-Python.git@main#subdirectory=python
 ```
 
 In **`pyproject.toml`**:
 ```toml
 dependencies = [
-    "deadtrace @ git+https://github.com/<owner>/<repo>.git@main#subdirectory=python",
+    "deadtrace @ git+https://github.com/nivasbdgl/DeadCodeTracer-Python.git@main#subdirectory=python",
 ]
 ```
 
@@ -114,17 +133,39 @@ ENV DEADTRACE_GIT_SHA=${GIT_SHA}
 
 ### 3. Install & Configure the IDE Extension (VS Code / Antigravity)
 
-Install from a packaged `.vsix` release (or build from source):
+> **Note:** No `.vsix` is pre-built in the repo yet—either package it locally from `extension/` (Option A) or run it in an Extension Development Host (Option B).
+
+#### Option A: Package & Install as `.vsix`
+
+Run these commands from the `extension/` directory:
 
 ```bash
-# Option A: Install prebuilt .vsix from GitHub Releases
+cd extension
+npm install
+npm run compile
+npx @vscode/vsce package   # generates extension/deadtrace-0.1.0.vsix
+```
+
+Then install the generated `.vsix` (still inside `extension/`, or pass the full path to `deadtrace-0.1.0.vsix`):
+
+```bash
+# VS Code
 code --install-extension deadtrace-0.1.0.vsix
 
-# Option B: Build from source
+# Google Antigravity IDE:
+# Open Extensions (Cmd+Shift+X) -> "..." menu -> "Install from VSIX..." -> select extension/deadtrace-0.1.0.vsix
+# (Or if the Antigravity IDE CLI is on your PATH: antigravity --install-extension deadtrace-0.1.0.vsix)
+```
+
+#### Option B: Run Without Packaging (Local Dev)
+
+```bash
 cd extension
 npm install
 npm run compile
 ```
+
+Open the `extension/` folder in VS Code or Antigravity and press **`F5`** to launch an Extension Development Host window with DeadTrace loaded.
 
 #### Settings
 - `deadtrace.workflow`: `"flask-multi-ip"` | `"on-demand-files"`

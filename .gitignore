@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+
+# DeadTrace outputs
+deadtrace_report.json
+.deadtrace/
+
+# VS Code / TypeScript extension
+extension/node_modules/
+extension/dist/
+*.vsix
+
+# OS
+.DS_Store
+
+# Root editor settings (keep examples/flask_service/.vscode/settings.json)
+/.vscode/

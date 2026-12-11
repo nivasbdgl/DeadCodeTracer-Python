@@ -250,25 +250,111 @@ export function activate(context: vscode.ExtensionContext): void {
       lastWarnedMismatchKey = "";
       applyState(null);
     }),
-    vscode.commands.registerCommand("deadtrace.showSummary", () => {
+    vscode.commands.registerCommand("deadtrace.showSummary", async () => {
       if (!currentState) {
         void vscode.window.showInformationMessage("DeadTrace: No active report loaded.");
         return;
       }
-      const lines = [
-        `Nodes reachable: ${currentState.reachableNodes}/${currentState.totalNodes}`,
-        `Unused functions: ${currentState.totalUnusedFunctions}`,
-        `Unobserved lines: ${currentState.totalUnusedLines}`,
-        `Observation window: ${currentState.windowStart ?? "n/a"} → ${currentState.windowEnd ?? "n/a"}`,
-        `Local SHA: ${currentState.localGitSha ?? "unknown"}`,
-        `Prod SHA(s): ${currentState.remoteGitShas.join(", ") || "unknown"}`,
-      ];
-      if (currentState.failures.length > 0) {
-        lines.push(
-          `Failures: ${currentState.failures.map((f) => `${f.source} (${f.reason})`).join("; ")}`
-        );
+
+      interface DeadTracePickItem extends vscode.QuickPickItem {
+        filePath?: string;
+        line?: number;
       }
-      void vscode.window.showInformationMessage(lines.join(" | "), { modal: false });
+
+      const items: DeadTracePickItem[] = [];
+
+      if (currentState.unusedByFile.size > 0) {
+        items.push({ label: "Unused Functions", kind: vscode.QuickPickItemKind.Separator });
+        for (const [file, funcs] of currentState.unusedByFile.entries()) {
+          for (const fn of funcs) {
+            items.push({
+              label: `$(eye-closed) ${fn.function}`,
+              description: `${file}:${fn.start_line}-${fn.end_line}`,
+              detail: `0/${fn.totalReachableNodes} nodes observed`,
+              filePath: file,
+              line: fn.start_line,
+            });
+          }
+        }
+      }
+
+      if (currentState.unusedLinesByFile.size > 0) {
+        items.push({ label: "Unobserved Lines (Partially Used Functions)", kind: vscode.QuickPickItemKind.Separator });
+        for (const [file, lineEntries] of currentState.unusedLinesByFile.entries()) {
+          const byFunc = new Map<string, number[]>();
+          for (const entry of lineEntries) {
+            const list = byFunc.get(entry.function) ?? [];
+            list.push(entry.line);
+            byFunc.set(entry.function, list);
+          }
+          for (const [fnName, fnLines] of byFunc.entries()) {
+            const sorted = [...fnLines].sort((a, b) => a - b);
+            items.push({
+              label: `$(circle-slash) ${fnName}`,
+              description: `${file} • lines ${sorted.join(", ")}`,
+              detail: `${sorted.length} unobserved line(s) in ${currentState.reachableNodes}/${currentState.totalNodes} node(s)`,
+              filePath: file,
+              line: sorted[0],
+            });
+          }
+        }
+      }
+
+      if (items.length === 0) {
+        void vscode.window.showInformationMessage(
+          `DeadTrace: ${currentState.reachableNodes}/${currentState.totalNodes} nodes reachable — 0 unused functions and 0 unobserved lines.`
+        );
+        return;
+      }
+
+      const picked = await vscode.window.showQuickPick(items, {
+        title: `DeadTrace (${currentState.reachableNodes}/${currentState.totalNodes} nodes • ${currentState.totalUnusedFunctions} unused fns • ${currentState.totalUnusedLines} unobserved lines)`,
+        placeHolder: "Select a function or line to jump to it in the editor",
+        matchOnDescription: true,
+        matchOnDetail: true,
+      });
+
+      if (!picked?.filePath) {
+        return;
+      }
+
+      const workspaceRoot = getWorkspaceRoot();
+      let targetUri: vscode.Uri | undefined;
+      if (workspaceRoot) {
+        const directPath = path.join(workspaceRoot, picked.filePath);
+        try {
+          await fs.access(directPath);
+          targetUri = vscode.Uri.file(directPath);
+        } catch {
+          const matches = await vscode.workspace.findFiles(
+            `**/${picked.filePath}`,
+            "**/{.venv,venv,node_modules,.git}/**",
+            2
+          );
+          if (matches.length === 1) {
+            targetUri = matches[0];
+          } else if (matches.length > 1) {
+            const active = vscode.window.activeTextEditor?.document.uri.fsPath;
+            targetUri =
+              matches.find((m) => active && path.dirname(m.fsPath) === path.dirname(active)) ??
+              matches[0];
+          }
+        }
+      }
+
+      if (!targetUri) {
+        void vscode.window.showWarningMessage(
+          `DeadTrace: Could not locate '${picked.filePath}' in the workspace.`
+        );
+        return;
+      }
+
+      const doc = await vscode.workspace.openTextDocument(targetUri);
+      const editor = await vscode.window.showTextDocument(doc);
+      const targetLine = Math.max(0, (picked.line ?? 1) - 1);
+      const pos = new vscode.Position(targetLine, 0);
+      editor.selection = new vscode.Selection(pos, pos);
+      editor.revealRange(new vscode.Range(pos, pos), vscode.TextEditorRevealType.InCenter);
     }),
     vscode.window.onDidChangeVisibleTextEditors(() => {
       const cfg = getConfig();
