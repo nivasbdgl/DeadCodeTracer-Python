@@ -1,5 +1,9 @@
 # DeadTrace
 
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Vibecoded](https://img.shields.io/badge/vibe--coded-with%20AI-blueviolet)
+
 Zero-setup runtime dead-code tracker for **Python 3.12+** paired with a **VS Code / Google Antigravity IDE extension**.
 
 DeadTrace uses CPython 3.12+'s `sys.monitoring` (`PY_START` and `LINE` events with `sys.monitoring.DISABLE` after the first hit) so steady-state production overhead stays near zero—without external databases, Redis, or heavy decorators.
@@ -51,7 +55,9 @@ Captured from the example Flask service ([`examples/flask_service/`](examples/fl
 ![Status bar indicator](docs/images/status-bar.png)
 
 ## Demo
-https://github.com/user-attachments/assets/8a22bf80-1bd3-4a76-bd84-1206a88fdb5f
+https://github.com/user-attachments/assets/5f95ae62-5b93-4810-af76-4a604fb824ca
+
+
 
 ---
 
